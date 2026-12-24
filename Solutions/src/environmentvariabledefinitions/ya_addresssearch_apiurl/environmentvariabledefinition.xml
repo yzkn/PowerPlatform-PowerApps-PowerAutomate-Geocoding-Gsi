@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="ya_addresssearch_apiurl">
+  <defaultvalue>https://msearch.gsi.go.jp/address-search/AddressSearch</defaultvalue>
+  <description default="フロー AddressSearch が呼び出す、国土地理院の住所検索 API の URL。? より前の部分を指定する">
+    <label description="フロー AddressSearch が呼び出す、国土地理院の住所検索 API の URL。? より前の部分を指定する" languagecode="1041" />
+  </description>
+  <displayname default="Imai 住所検索 API の URL">
+    <label description="Imai 住所検索 API の URL" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.1.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>ya_addresssearch_fdd12</Name>
+  <AppVersion>2022-03-16T03:40:11Z</AppVersion>
+  <Status>Ready</Status>
+  <CreatedByClientVersion>3.22022.23.0</CreatedByClientVersion>
+  <MinClientVersion>3.22022.23.0</MinClientVersion>
+  <Tags>{"primaryDeviceWidth":"1366","primaryDeviceHeight":"768","sienaVersion":"cb7f781a-85ff-476c-89b3-9fe88907b0b9","deviceCapabilities":"location","supportsPortrait":"true","supportsLandscape":"true","primaryFormFactor":"Tablet","publisherVersion":"3.22022.23","minimumRequiredApiVersion":"2.2.0","hasComponent":"false","hasUnlockedComponent":"false","isUnifiedRootApp":"false"}</Tags>
+  <IsCdsUpgraded>0</IsCdsUpgraded>
+  <GalleryItemId xsi:nil="true"></GalleryItemId>
+  <BackgroundColor>rgba(0, 107, 222, 1)</BackgroundColor>
+  <DisplayName>AddressSearch</DisplayName>
+  <Description xsi:nil="true"></Description>
+  <CommitMessage xsi:nil="true"></CommitMessage>
+  <Publisher xsi:nil="true"></Publisher>
+  <AuthorizationReferences>[]</AuthorizationReferences>
+  <ConnectionReferences>{"f826ee7b-6476-4c93-a579-4411daf5949f":{"id":"/providers/microsoft.powerapps/apis/shared_logicflows","displayName":"ロジック フロー","iconUri":"https://connectoricons-prod.azureedge.net/releases/v1.0.1534/1.0.1534.2605/logicflows/icon.png","dataSources":["AddressSearch"],"dependencies":[],"dependents":[],"parameterHints":{"workflowName":{"value":"efdaceef-bea6-4d30-9258-a52e17b3e05c"},"workflowEntityId":{"value":"35a3850b-84a3-ec11-983f-000d3acf622a"}},"parameterHintsV2":{"workflowName":{"value":"efdaceef-bea6-4d30-9258-a52e17b3e05c"},"workflowEntityId":{"value":"35a3850b-84a3-ec11-983f-000d3acf622a"}},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":["Run"]},"a87cd857-4242-4aa0-a158-c190b15e3e29":{"id":"/providers/microsoft.powerapps/apis/shared_microsoftspatialservices","displayName":"空間サービス","iconUri":"https://connectoricons-prod.azureedge.net/releases/v1.0.1539/1.0.1539.2620/microsoftspatialservices/icon.png","dataSources":["空間サービス"],"dependencies":[],"dependents":[],"parameterHints":{},"parameterHintsV2":{},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Premium"}}</ConnectionReferences>
+  <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds","overrideValues":{"status":"NotSpecified"}},"dataSources":{"Organizations":{"entitySetName":"organizations","logicalName":"organization"}}}}</DatabaseReferences>
+  <AppComponents>[]</AppComponents>
+  <AppComponentDependencies>[]</AppComponentDependencies>
+  <CanConsumeAppPass>1</CanConsumeAppPass>
+  <CanvasAppType>0</CanvasAppType>
+  <BypassConsent>0</BypassConsent>
+  <AdminControlBypassConsent>0</AdminControlBypassConsent>
+  <EmbeddedApp xsi:nil="true"></EmbeddedApp>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <CdsDependencies>{"cdsdependencies":[{"logicalname":"organization","componenttype":1}]}</CdsDependencies>
+  <IsCustomizable>1</IsCustomizable>
+  <BackgroundImageUri>/CanvasApps/ya_addresssearch_fdd12_BackgroundImageUri</BackgroundImageUri>
+  <DocumentUri>/CanvasApps/ya_addresssearch_fdd12_DocumentUri.msapp</DocumentUri>
+</CanvasApp>
