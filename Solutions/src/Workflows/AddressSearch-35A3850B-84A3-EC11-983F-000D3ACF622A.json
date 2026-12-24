@@ -1,0 +1,332 @@
+{
+  "properties": {
+    "connectionReferences": {},
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Imai 住所検索 API の URL (ya_addresssearch_apiurl)": {
+          "defaultValue": "https://msearch.gsi.go.jp/address-search/AddressSearch",
+          "type": "String",
+          "metadata": {
+            "schemaName": "ya_addresssearch_apiurl",
+            "description": "フロー AddressSearch が呼び出す、国土地理院の住所検索 API の URL。? より前の部分を指定する"
+          }
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "63323a7d-a08d-49ba-881f-a84306089f9d"
+          },
+          "type": "Request",
+          "kind": "PowerAppV2",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Address",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "住所を指定してください",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "検索する住所": {
+          "runAfter": {},
+          "type": "Compose",
+          "inputs": "@trim(coalesce(triggerBody()?['text'], ''))"
+        },
+        "住所の確認": {
+          "runAfter": {
+            "検索する住所": [
+              "Succeeded"
+            ]
+          },
+          "type": "If",
+          "expression": {
+            "equals": [
+              "@outputs('検索する住所')",
+              ""
+            ]
+          },
+          "actions": {
+            "住所なし": {
+              "runAfter": {},
+              "type": "Scope",
+              "actions": {
+                "住所なしの理由を応答する": {
+                  "runAfter": {},
+                  "type": "Response",
+                  "kind": "Http",
+                  "inputs": {
+                    "statusCode": 400,
+                    "headers": {
+                      "Content-Type": "application/json; charset=utf-8"
+                    },
+                    "body": {
+                      "error": {
+                        "code": "400",
+                        "message": "住所が入力されていません。"
+                      }
+                    }
+                  }
+                },
+                "住所なしの理由で終了する": {
+                  "runAfter": {
+                    "住所なしの理由を応答する": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Terminate",
+                  "inputs": {
+                    "runStatus": "Failed",
+                    "runError": {
+                      "code": "400",
+                      "message": "住所が入力されていません。"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        },
+        "HTTP": {
+          "runAfter": {
+            "住所の確認": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "7535f1be-db5d-48e6-a4da-81de372bb1e6"
+          },
+          "type": "Http",
+          "inputs": {
+            "method": "GET",
+            "uri": "@{parameters('Imai 住所検索 API の URL (ya_addresssearch_apiurl)')}?q=@{encodeUriComponent(outputs('検索する住所'))}",
+            "retryPolicy": {
+              "type": "fixed",
+              "count": 2,
+              "interval": "PT5S"
+            }
+          },
+          "limit": {
+            "timeout": "PT20S"
+          }
+        },
+        "HTTP_の失敗": {
+          "runAfter": {
+            "HTTP": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "API の失敗を応答する": {
+              "runAfter": {},
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": 502,
+                "headers": {
+                  "Content-Type": "application/json; charset=utf-8"
+                },
+                "body": {
+                  "error": {
+                    "code": "502",
+                    "message": "国土地理院の住所検索 API を呼び出せませんでした。"
+                  }
+                }
+              }
+            },
+            "API の失敗で終了する": {
+              "runAfter": {
+                "API の失敗を応答する": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "502",
+                  "message": "国土地理院の住所検索 API を呼び出せませんでした。"
+                }
+              }
+            }
+          }
+        },
+        "JSON_の解析": {
+          "runAfter": {
+            "HTTP": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "8abaca1b-6663-4a06-a2e6-2ec2b115ea9a"
+          },
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@body('HTTP')",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "geometry": {
+                    "type": "object",
+                    "properties": {
+                      "coordinates": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "properties": {
+                    "type": "object",
+                    "properties": {
+                      "addressCode": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "形式の誤り": {
+          "runAfter": {
+            "JSON_の解析": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "形式の誤りの理由を応答する": {
+              "runAfter": {},
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": 502,
+                "headers": {
+                  "Content-Type": "application/json; charset=utf-8"
+                },
+                "body": {
+                  "error": {
+                    "code": "502",
+                    "message": "国土地理院の住所検索 API の応答を読み取れませんでした。"
+                  }
+                }
+              }
+            },
+            "形式の誤りの理由で終了する": {
+              "runAfter": {
+                "形式の誤りの理由を応答する": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "502",
+                  "message": "国土地理院の住所検索 API の応答を読み取れませんでした。"
+                }
+              }
+            }
+          }
+        },
+        "応答": {
+          "runAfter": {
+            "JSON_の解析": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "fc4d391f-411f-4637-b7d6-b6ce43e0c1fc"
+          },
+          "type": "Response",
+          "kind": "Http",
+          "inputs": {
+            "statusCode": 200,
+            "body": "@body('JSON_の解析')",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "geometry": {
+                    "type": "object",
+                    "properties": {
+                      "coordinates": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "properties": {
+                    "type": "object",
+                    "properties": {
+                      "addressCode": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "geometry",
+                  "type",
+                  "properties"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "outputs": {}
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}
